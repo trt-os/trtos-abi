@@ -3,19 +3,41 @@ covers: `abi/syscalls.json` `tools/gen_abi.py`
 
 # Syscall ABI
 
+*at calls accept only AT_FDCWD; relative paths resolve from / (no cwd yet).
+Stat buffer (not Linux layout), eight u32: ino, mode, nlink, uid, gid, size, mtime (s), rdev.
+
 Call: `trtos_syscall(nr, a, b, c, d, e)`, six i32. Returns >= 0, or -errno. Pointers are offsets in the caller's memory. Strings are NUL-terminated UTF-8.
 Numbers follow Linux asm-generic; 1000+ are trtos-only. Once released, never renumber.
 
 | name | nr | args | returns |
 |---|---|---|---|
 | ioctl | 29 | fd, request, argp | 0 |
-| openat | 56 | dirfd (AT_FDCWD only), path, flags | fd |
+| mkdirat | 34 | dirfd, path, mode | 0 |
+| unlinkat | 35 | dirfd, path, flags (AT_REMOVEDIR) | 0 |
+| symlinkat | 36 | target, dirfd, path | 0 |
+| linkat | 37 | olddirfd, oldpath, newdirfd, newpath | 0 |
+| ftruncate | 46 | fd, size | 0 |
+| fchmodat | 53 | dirfd, path, mode | 0 |
+| fchownat | 54 | dirfd, path, uid, gid (-1 = keep) | 0 |
+| openat | 56 | dirfd, path, flags, mode | fd |
 | close | 57 | fd | 0 |
+| getdents64 | 61 | fd, buf, len | bytes used (Linux linux_dirent64), 0 at end |
+| lseek | 62 | fd, offset (i32), whence | new position |
+| read | 63 | fd, buf, len | bytes read, 0 at end |
 | write | 64 | fd, buf, len | bytes written |
+| readlinkat | 78 | dirfd, path, buf, len | length (not NUL-terminated) |
+| fstatat | 79 | dirfd, path, statp, flags (AT_SYMLINK_NOFOLLOW) | 0 |
+| fstat | 80 | fd, statp | 0 |
+| fsync | 82 | fd | 0 |
 | exit | 93 | status | does not return |
+| setgid | 144 | gid | 0 |
+| setuid | 146 | uid | 0 |
+| getuid | 174 |  | uid |
+| getgid | 176 |  | gid |
 | wait4 | 260 | pid (-1 = any), statusp (0 = none), options (0), rusage (0) | pid of exited child |
-| trtos_spawn | 1000 | path | child pid; child inherits fds |
+| renameat2 | 276 | olddirfd, oldpath, newdirfd, newpath, flags (0) | 0 |
+| trtos_spawn | 1000 | path | child pid; child inherits fds, uid, gid |
 
-errno: ENOENT=2, ENOEXEC=8, EBADF=9, ECHILD=10, EFAULT=14, EINVAL=22, ENOTTY=25, ENOSPC=28, ENOSYS=38
+errno: EPERM=1, ENOENT=2, EIO=5, ENOEXEC=8, EBADF=9, ECHILD=10, EACCES=13, EFAULT=14, EBUSY=16, EEXIST=17, EXDEV=18, ENOTDIR=20, EISDIR=21, EINVAL=22, ENOTTY=25, ENOSPC=28, ESPIPE=29, ENAMETOOLONG=36, ENOSYS=38, ENOTEMPTY=39, ELOOP=40
 
-constants: AT_FDCWD=-100, O_RDONLY=0, O_WRONLY=1, O_RDWR=2, TRTOS_FBIOGET_SIZE=1414660097
+constants: AT_FDCWD=-100, AT_SYMLINK_NOFOLLOW=256, AT_REMOVEDIR=512, O_RDONLY=0, O_WRONLY=1, O_RDWR=2, O_CREAT=64, O_EXCL=128, O_TRUNC=512, O_APPEND=1024, O_DIRECTORY=65536, O_NOFOLLOW=131072, SEEK_SET=0, SEEK_CUR=1, SEEK_END=2, TRTOS_FBIOGET_SIZE=1414660097

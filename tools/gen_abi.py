@@ -16,6 +16,8 @@ def generate():
           "Call: `trtos_syscall(nr, a, b, c, d, e)`, six i32. Returns >= 0, or -errno. Pointers are offsets in the caller's memory. Strings are NUL-terminated UTF-8.",
           "Numbers follow Linux asm-generic; 1000+ are trtos-only. Once released, never renumber.", "",
           "| name | nr | args | returns |", "|---|---|---|---|"]
+    md[5:5] = ["*at calls accept only AT_FDCWD; relative paths resolve from / (no cwd yet).",
+               "Stat buffer (not Linux layout), eight u32: ino, mode, nlink, uid, gid, size, mtime (s), rdev.", ""]
     md += [f"| {n} | {i} | {args} | {ret} |" for n, i, args, ret in a["syscalls"]]
     md += ["", "errno: " + ", ".join(f"{k}={v}" for k, v in a["errno"].items()),
            "", "constants: " + ", ".join(f"{k}={v}" for k, v in a["const"].items())]
