@@ -1,0 +1,13 @@
+{
+  "syscalls": [
+    ["ioctl", 29, "fd, request, argp", "0"],
+    ["openat", 56, "dirfd (AT_FDCWD only), path, flags", "fd"],
+    ["close", 57, "fd", "0"],
+    ["write", 64, "fd, buf, len", "bytes written"],
+    ["exit", 93, "status", "does not return"],
+    ["wait4", 260, "pid (-1 = any), statusp (0 = none), options (0), rusage (0)", "pid of exited child"],
+    ["trtos_spawn", 1000, "path", "child pid; child inherits fds"]
+  ],
+  "errno": { "ENOENT": 2, "ENOEXEC": 8, "EBADF": 9, "ECHILD": 10, "EFAULT": 14, "EINVAL": 22, "ENOTTY": 25, "ENOSPC": 28, "ENOSYS": 38 },
+  "const": { "AT_FDCWD": -100, "O_RDONLY": 0, "O_WRONLY": 1, "O_RDWR": 2, "TRTOS_FBIOGET_SIZE": 1414660097 }
+}
