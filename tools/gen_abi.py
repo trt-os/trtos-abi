@@ -17,7 +17,8 @@ def generate():
           "Numbers follow Linux asm-generic; 1000+ are trtos-only. Once released, never renumber.", "",
           "| name | nr | args | returns |", "|---|---|---|---|"]
     md[5:5] = ["*at calls accept only AT_FDCWD; relative paths resolve from / (no cwd yet).",
-               "Stat buffer (not Linux layout), eight u32: ino, mode, nlink, uid, gid, size, mtime (s), rdev.", ""]
+               "Stat buffer (not Linux layout), eight u32: ino, mode, nlink, uid, gid, size, mtime (s), rdev.",
+               "Input event (read from /dev/input0, not Linux layout), four i32: type (TRTOS_EV_*), x, y, code. pollfd (Linux layout): i32 fd, i16 events, i16 revents.", ""]
     md += [f"| {n} | {i} | {args} | {ret} |" for n, i, args, ret in a["syscalls"]]
     md += ["", "errno: " + ", ".join(f"{k}={v}" for k, v in a["errno"].items()),
            "", "constants: " + ", ".join(f"{k}={v}" for k, v in a["const"].items())]

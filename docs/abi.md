@@ -5,6 +5,7 @@ covers: `abi/syscalls.json` `tools/gen_abi.py`
 
 *at calls accept only AT_FDCWD; relative paths resolve from / (no cwd yet).
 Stat buffer (not Linux layout), eight u32: ino, mode, nlink, uid, gid, size, mtime (s), rdev.
+Input event (read from /dev/input0, not Linux layout), four i32: type (TRTOS_EV_*), x, y, code. pollfd (Linux layout): i32 fd, i16 events, i16 revents.
 
 Call: `trtos_syscall(nr, a, b, c, d, e)`, six i32. Returns >= 0, or -errno. Pointers are offsets in the caller's memory. Strings are NUL-terminated UTF-8.
 Numbers follow Linux asm-generic; 1000+ are trtos-only. Once released, never renumber.
@@ -21,6 +22,7 @@ Numbers follow Linux asm-generic; 1000+ are trtos-only. Once released, never ren
 | fchownat | 54 | dirfd, path, uid, gid (-1 = keep) | 0 |
 | openat | 56 | dirfd, path, flags, mode | fd |
 | close | 57 | fd | 0 |
+| pipe2 | 59 | fds (two i32: read end, write end), flags (0) | 0; the pipe holds 64 KiB |
 | getdents64 | 61 | fd, buf, len | bytes used (Linux linux_dirent64), 0 at end |
 | lseek | 62 | fd, offset (i32), whence | new position |
 | read | 63 | fd, buf, len | bytes read, 0 at end |
@@ -34,10 +36,11 @@ Numbers follow Linux asm-generic; 1000+ are trtos-only. Once released, never ren
 | setuid | 146 | uid | 0 |
 | getuid | 174 |  | uid |
 | getgid | 176 |  | gid |
-| wait4 | 260 | pid (-1 = any), statusp (0 = none), options (0), rusage (0) | pid of exited child |
+| wait4 | 260 | pid (-1 = any), statusp (0 = none), options (0 or WNOHANG), rusage (0) | pid of exited child; 0 if WNOHANG and none has exited |
 | renameat2 | 276 | olddirfd, oldpath, newdirfd, newpath, flags (0) | 0 |
-| trtos_spawn | 1000 | path | child pid; child inherits fds, uid, gid |
+| trtos_spawn | 1000 | path, stdin, stdout, stderr (parent fds, -1 = closed) | child pid; child gets only fds 0-2, and the parent's uid, gid |
+| trtos_poll | 1001 | fds (array of pollfd), nfds, timeout_ms (-1 = forever) | number of fds with revents, 0 on timeout |
 
-errno: EPERM=1, ENOENT=2, EIO=5, ENOEXEC=8, EBADF=9, ECHILD=10, EACCES=13, EFAULT=14, EBUSY=16, EEXIST=17, EXDEV=18, ENOTDIR=20, EISDIR=21, EINVAL=22, ENOTTY=25, ENOSPC=28, ESPIPE=29, ENAMETOOLONG=36, ENOSYS=38, ENOTEMPTY=39, ELOOP=40
+errno: EPERM=1, ENOENT=2, EIO=5, ENOEXEC=8, EBADF=9, ECHILD=10, EACCES=13, EFAULT=14, EBUSY=16, EEXIST=17, EXDEV=18, ENOTDIR=20, EISDIR=21, EINVAL=22, ENOTTY=25, ENOSPC=28, ESPIPE=29, EPIPE=32, ENAMETOOLONG=36, ENOSYS=38, ENOTEMPTY=39, ELOOP=40
 
-constants: AT_FDCWD=-100, AT_SYMLINK_NOFOLLOW=256, AT_REMOVEDIR=512, O_RDONLY=0, O_WRONLY=1, O_RDWR=2, O_CREAT=64, O_EXCL=128, O_TRUNC=512, O_APPEND=1024, O_DIRECTORY=65536, O_NOFOLLOW=131072, SEEK_SET=0, SEEK_CUR=1, SEEK_END=2, TRTOS_FBIOGET_SIZE=1414660097
+constants: AT_FDCWD=-100, AT_SYMLINK_NOFOLLOW=256, AT_REMOVEDIR=512, O_RDONLY=0, O_WRONLY=1, O_RDWR=2, O_CREAT=64, O_EXCL=128, O_TRUNC=512, O_APPEND=1024, O_DIRECTORY=65536, O_NOFOLLOW=131072, SEEK_SET=0, SEEK_CUR=1, SEEK_END=2, TRTOS_FBIOGET_SIZE=1414660097, TRTOS_FBIO_PRESENT=1414660098, WNOHANG=1, POLLIN=1, POLLOUT=4, POLLERR=8, POLLHUP=16, POLLNVAL=32, TRTOS_EV_MOTION=1, TRTOS_EV_BUTTON_DOWN=2, TRTOS_EV_BUTTON_UP=3, TRTOS_EV_KEY_DOWN=4, TRTOS_EV_KEY_UP=5, TRTOS_KEY_LEFT=1114113, TRTOS_KEY_UP=1114114, TRTOS_KEY_RIGHT=1114115, TRTOS_KEY_DOWN=1114116
