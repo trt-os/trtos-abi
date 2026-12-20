@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""abi/syscalls.json -> build/trtos_abi.js, build/trtos_abi.h, docs/abi.md"""
-import json, pathlib
+"""abi/syscalls.json -> docs/abi.md (no argument), or build files with --out DIR: DIR/trtos_abi.js and DIR/trtos_abi.h"""
+import json, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -16,6 +16,9 @@ def generate():
           "Call: `trtos_syscall(nr, a, b, c, d, e)`, six i32. Returns >= 0, or -errno. Pointers are offsets in the caller's memory. Strings are NUL-terminated UTF-8.",
           "Numbers follow Linux asm-generic; 1000+ are trtos-only. Once released, never renumber.", "",
           "| name | nr | args | returns |", "|---|---|---|---|"]
+    md[5:5] = ["*at calls accept only AT_FDCWD; relative paths resolve from / (no cwd yet).",
+               "Stat buffer (not Linux layout), eight u32: ino, mode, nlink, uid, gid, size, mtime (s), rdev.",
+               "Input event (read from /dev/input0, not Linux layout), four i32: type (TRTOS_EV_*), x, y, code. pollfd (Linux layout): i32 fd, i16 events, i16 revents.", ""]
     md += [f"| {n} | {i} | {args} | {ret} |" for n, i, args, ret in a["syscalls"]]
     md += ["", "errno: " + ", ".join(f"{k}={v}" for k, v in a["errno"].items()),
            "", "constants: " + ", ".join(f"{k}={v}" for k, v in a["const"].items())]
@@ -23,7 +26,10 @@ def generate():
 
 if __name__ == "__main__":
     js, h, md = generate()
-    (ROOT / "build").mkdir(exist_ok=True)
-    (ROOT / "build/trtos_abi.js").write_text(js)
-    (ROOT / "build/trtos_abi.h").write_text(h)
-    (ROOT / "docs/abi.md").write_text(md)
+    if "--out" in sys.argv:
+        out = pathlib.Path(sys.argv[sys.argv.index("--out") + 1])
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "trtos_abi.js").write_text(js)
+        (out / "trtos_abi.h").write_text(h)
+    else:
+        (ROOT / "docs/abi.md").write_text(md)
