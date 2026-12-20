@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""abi/syscalls.json -> build/trtos_abi.js, build/trtos_abi.h, docs/abi.md"""
-import json, pathlib
+"""abi/syscalls.json -> docs/abi.md (no argument), or build files with --out DIR: DIR/trtos_abi.js and DIR/trtos_abi.h"""
+import json, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -26,7 +26,10 @@ def generate():
 
 if __name__ == "__main__":
     js, h, md = generate()
-    (ROOT / "build").mkdir(exist_ok=True)
-    (ROOT / "build/trtos_abi.js").write_text(js)
-    (ROOT / "build/trtos_abi.h").write_text(h)
-    (ROOT / "docs/abi.md").write_text(md)
+    if "--out" in sys.argv:
+        out = pathlib.Path(sys.argv[sys.argv.index("--out") + 1])
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "trtos_abi.js").write_text(js)
+        (out / "trtos_abi.h").write_text(h)
+    else:
+        (ROOT / "docs/abi.md").write_text(md)
