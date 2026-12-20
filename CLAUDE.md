@@ -1,5 +1,5 @@
 # trtos-abi
-Syscall numbers, errno and constants; generates `trtos_abi.h`, `trtos_abi.js` and `docs/abi.md`. Part of trtos (a Unix-like OS inside Chromium), see https://github.com/trt-os/trtos for the overview and the list of repos.
+Syscall numbers, errno and constants; generates `trtos_abi.h`, `trtos_abi.js` and `docs/abi.md`. Part of trtos (a Unix-like OS inside Chromium), see https://github.com/trt-os/trtos-pages for the overview and the list of repos.
 The project is entirely AI-written and AI-maintained. Code need only be clear to an AI session; don't overcomplicate it.
 
 ## Docs must never go stale
